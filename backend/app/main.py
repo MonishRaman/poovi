@@ -1,20 +1,26 @@
 from fastapi import FastAPI
 
+from app.core.config import settings
+from app.api.database import router as database_router
+
 app = FastAPI(
-    title="Poovi API",
-    version="0.0.1-alpha"
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
 )
+app.include_router(database_router)
 
 @app.get("/")
 def root():
     return {
-        "message": "Welcome to Poovi API 🌸"
+        "message": "Welcome to Poovi API",
+        "version": settings.APP_VERSION,
     }
+
 
 @app.get("/api/v1/health")
 def health():
     return {
         "status": "healthy",
-        "service": "Poovi API",
-        "version": "0.0.1-alpha"
+        "service": settings.APP_NAME,
+        "version": settings.APP_VERSION,
     }
