@@ -1,20 +1,56 @@
-Poovi
+# Poovi
 
-Your Personal Intelligence Platform
+Poovi is a personal intelligence platform that helps people organize their goals, remember important context, and stay focused on progress.
 
-Version:
-0.0.1 Alpha
+## What this repo contains
 
-Mission
+- `backend/` - Python backend and API surface
+- `frontend/web/` - React + TypeScript + Vite frontend
+- `docs/` - product, architecture, roadmap, and design notes
+- `scripts/` - project automation scripts
 
-Vision
+## Current product direction
 
-Technology Stack
+Poovi is being shaped as an AI companion that remembers a user's journey and helps them achieve goals over time.
 
-Folder Structure
+## Tech stack
 
-Getting Started
+- Frontend: React, TypeScript, Vite, React Router
+- Backend: Python, FastAPI-style app structure
+- Docs: Markdown-based product and engineering notes
 
-Roadmap
+## Running the app
 
-License
+Frontend:
+
+```bash
+cd frontend/web
+npm install
+npm run dev
+```
+
+Backend:
+
+```bash
+cd backend
+python -m uvicorn app.main:app --reload
+```
+
+## Project layout
+
+The frontend currently includes:
+
+- `src/pages/` for route-level screens
+- `src/components/` for shared UI pieces
+- `src/router/` for application routes
+
+The backend currently includes:
+
+- `app/api/` for HTTP endpoints
+- `app/models/` for data models
+- `app/schemas/` for request and response contracts
+- `app/services/` for business logic
+
+## Notes
+
+This repository is still in active build-out. The docs folder is intended to capture product decisions, implementation notes, and future roadmap items as the app grows.
