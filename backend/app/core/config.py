@@ -18,3 +18,7 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+PREFERRED_AI_PROVIDER: str = "gemini"
+GEMINI_API_KEY: str | None = None
+OPENAI_API_KEY: str | None = None

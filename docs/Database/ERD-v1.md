@@ -17,6 +17,8 @@ This document defines the initial database contract for Poovi.
 | career_goal | Text | No | Long-term goal |
 | created_at | Timestamp | Yes | Created date |
 
+Implementation note: in code, `id`, `created_at`, and `updated_at` are inherited from a shared base model; they remain part of the persisted users table contract.
+
 ## Memories Table
 
 | Field | Type | Required | Description |

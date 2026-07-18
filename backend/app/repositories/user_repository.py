@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.models.user import User
 from app.schemas.user import UserCreate
 from app.security.password import hash_password
-
+from uuid import UUID
 
 class UserRepository:
 
@@ -30,3 +30,7 @@ class UserRepository:
         db.refresh(db_user)
 
         return db_user
+    
+    @staticmethod
+    def get_by_id(db: Session, user_id: UUID):
+        return db.query(User).filter(User.id == user_id).first()

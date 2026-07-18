@@ -51,6 +51,8 @@ The backend currently includes:
 - `app/schemas/` for request and response contracts
 - `app/services/` for business logic
 
+Shared model fields like `id`, `created_at`, and `updated_at` are defined once in a base model and inherited by concrete entities such as `User`.
+
 ## Notes
 
 This repository is still in active build-out. The docs folder is intended to capture product decisions, implementation notes, and future roadmap items as the app grows.

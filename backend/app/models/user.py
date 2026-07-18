@@ -6,16 +6,11 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
+from app.models.base_model import BaseModel
+from sqlalchemy.orm import relationship
 
-
-class User(Base):
+class User(Base, BaseModel):
     __tablename__ = "users"
-
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
-        primary_key=True,
-        default=uuid.uuid4,
-    )
 
     name: Mapped[str] = mapped_column(
         String(100),
@@ -51,18 +46,13 @@ class User(Base):
         default=False,
     )
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        default=datetime.utcnow,
-    )
-
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow,
-    )
-
     last_login: Mapped[datetime | None] = mapped_column(
         DateTime,
         nullable=True,
+    )
+
+    memories = relationship(
+    "Memory",
+    back_populates="user",
+    cascade="all, delete-orphan",
     )
