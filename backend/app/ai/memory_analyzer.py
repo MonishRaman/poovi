@@ -11,7 +11,8 @@ class MemoryAnalyzer:
 
         category = "Personal"
         memory_type = "Fact"
-        importance = 3
+        importance_level = "medium"
+        importance_score = 3
         tags = []
 
         lower = text.lower()
@@ -20,21 +21,24 @@ class MemoryAnalyzer:
         if any(word in lower for word in ["google", "interview", "job", "career"]):
             category = "Career"
             memory_type = "Goal"
-            importance = 5
+            importance_level = "high"
+            importance_score = 9
             tags.extend(["Career"])
 
         # Academic
         elif any(word in lower for word in ["exam", "semester", "assignment", "college"]):
             category = "Academic"
             memory_type = "Event"
-            importance = 4
+            importance_level = "medium"
+            importance_score = 5
             tags.extend(["Academic"])
 
         # Health
         elif any(word in lower for word in ["doctor", "medicine", "hospital", "health"]):
             category = "Health"
             memory_type = "Fact"
-            importance = 5
+            importance_level = "high"
+            importance_score = 9
             tags.extend(["Health"])
 
         # Extract capitalized words as simple tags
@@ -44,6 +48,7 @@ class MemoryAnalyzer:
         return {
             "category": category,
             "memory_type": memory_type,
-            "importance": importance,
+            "importance_level": importance_level,
+            "importance_score": importance_score,
             "tags": list(set(tags)),
         }

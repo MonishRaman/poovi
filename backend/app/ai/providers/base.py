@@ -8,8 +8,13 @@ class BaseAIProvider(ABC):
         self,
         system_prompt: str,
         user_prompt: str,
-    ) -> str:
-        """
-        Generate a response from the AI provider.
-        """
+    ):
+        pass
+
+    @abstractmethod
+    async def generate_json(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+    ):
         pass
