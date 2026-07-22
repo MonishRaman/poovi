@@ -1,8 +1,6 @@
+from app.context.service import ContextService
 from app.chat.service import ChatService
-from app.container.dependencies import (
-    get_context_service,
-    get_memory_service,
-)
+from app.container.dependencies import get_memory_service
 from app.memory.extractor import MemoryExtractor
 
 
@@ -10,7 +8,6 @@ class ConversationEngine:
 
     def __init__(self):
 
-        self.context_service = get_context_service()
         self.chat_service = ChatService()
         self.memory_extractor = MemoryExtractor()
         self.memory_service = get_memory_service()
@@ -18,17 +15,19 @@ class ConversationEngine:
     async def process(
         self,
         user,
+        db,
         message: str,
     ):
 
         # Step 1
-        context = await self.context_service.build_context(
-            user.id
+        context = ContextService.build_context(
+            db=db,
+            user_id=user.id,
+            user_message=message,
         )
 
         # Step 2
         response = await self.chat_service.generate(
-            user=user,
             message=message,
             context=context,
         )
