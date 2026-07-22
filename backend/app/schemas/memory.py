@@ -8,7 +8,8 @@ class MemoryBase(BaseModel):
     title: str
     content: str
     category: str
-    importance: int = 3
+    importance_score: int = 3
+    importance_level: str = "medium"
     memory_type: str
     source: str = "user"
     tags: list[str] = []
@@ -24,7 +25,8 @@ class MemoryUpdate(BaseModel):
     title: str | None = None
     content: str | None = None
     category: str | None = None
-    importance: int | None = None
+    importance_score: int | None = None
+    importance_level: str | None = None
     memory_type: str | None = None
     source: str | None = None
     tags: list[str] | None = None

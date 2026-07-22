@@ -38,9 +38,14 @@ class Memory(Base, BaseModel):
         nullable=False,
     )
 
-    importance = Column(
+    importance_score = Column(
         Integer,
         default=3,
+    )
+
+    importance_level = Column(
+        String(20),
+        default="medium",
     )
 
     memory_type = Column(

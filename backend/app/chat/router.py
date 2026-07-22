@@ -1,10 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.chat.schemas import (
     ChatRequest,
     ChatResponse,
 )
-from app.chat.service import ChatService
+from app.engines.conversation.engine import ConversationEngine
+from app.security.dependencies import get_current_user
 
 router = APIRouter(
     prefix="/api/v1/chat",
@@ -18,10 +19,14 @@ router = APIRouter(
 )
 async def chat(
     request: ChatRequest,
+    current_user=Depends(get_current_user),
 ):
 
-    response = await ChatService.chat(
-        request.message
+    engine = ConversationEngine()
+
+    response = await engine.process(
+        user=current_user,
+        message=request.message,
     )
 
     return ChatResponse(

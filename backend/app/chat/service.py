@@ -1,17 +1,30 @@
-from app.ai.manager import AIManager
-from app.chat.prompts import SYSTEM_PROMPT
+from app.container.dependencies import get_ai_manager
 
 
 class ChatService:
 
-    @staticmethod
-    async def chat(message: str):
+    def __init__(self):
 
-        manager = AIManager()
+        self.ai = get_ai_manager()
 
-        response = await manager.generate(
-            SYSTEM_PROMPT,
-            message,
+    async def generate(
+        self,
+        user,
+        message,
+        context,
+    ):
+
+        prompt = f"""
+{context}
+
+User:
+
+{message}
+"""
+
+        response = await self.ai.generate_text(
+            system_prompt="",
+            user_prompt=prompt,
         )
 
         return response

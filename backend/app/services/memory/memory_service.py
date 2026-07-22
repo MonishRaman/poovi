@@ -1,20 +1,53 @@
 from app.ai.memory_analyzer import MemoryAnalyzer
+from app.database.session import SessionLocal
 from app.repositories.memory_repository import MemoryRepository
+from app.schemas.memory import MemoryCreate
 
 
 class MemoryService:
 
     @staticmethod
-    def create_memory(db, user, memory):
-        analysis = MemoryAnalyzer.analyze(memory.content)
+    def create_memory(*args, **kwargs):
+        if args and len(args) == 3 and not kwargs:
+            db, user, memory = args
 
-        memory = memory.model_copy(update=analysis)
+            analysis = MemoryAnalyzer.analyze(memory.content)
 
-        return MemoryRepository.create(
-            db,
-            user.id,
-            memory
+            memory = memory.model_copy(update=analysis)
+
+            return MemoryRepository.create(
+                db,
+                user.id,
+                memory
+            )
+
+        user_id = kwargs["user_id"]
+        category = kwargs["category"]
+        title = kwargs["title"]
+        content = kwargs["content"]
+        importance_level = kwargs.get("importance_level", "medium")
+        importance_score = kwargs.get("importance_score", 3)
+
+        memory = MemoryCreate(
+            title=title,
+            content=content,
+            category=category,
+            importance_level=importance_level,
+            importance_score=importance_score,
+            memory_type="Fact",
         )
+
+        db = SessionLocal()
+
+        try:
+            return MemoryRepository.create(
+                db,
+                user_id,
+                memory,
+            )
+
+        finally:
+            db.close()
 
     @staticmethod
     def get_memories(db, user):
