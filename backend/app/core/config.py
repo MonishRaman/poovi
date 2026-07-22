@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
@@ -11,14 +11,16 @@ class Settings(BaseSettings):
     ALGORITHM: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        case_sensitive=True,
-    )
+    PREFERRED_AI_PROVIDER: str
+
+    GEMINI_API_KEY: str | None = None
+
+    OPENAI_API_KEY: str | None = None
+
+    GEMINI_MODEL: str
+
+    class Config:
+        env_file = ".env"
 
 
 settings = Settings()
-
-PREFERRED_AI_PROVIDER: str = "gemini"
-GEMINI_API_KEY: str | None = None
-OPENAI_API_KEY: str | None = None
