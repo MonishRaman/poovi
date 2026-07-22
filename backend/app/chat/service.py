@@ -9,17 +9,22 @@ class ChatService:
 
     async def generate(
         self,
-        user,
-        message,
-        context,
+        message: str,
+        context: str = "",
     ):
 
         prompt = f"""
+You are Poovi.
+
+Relevant User Context:
+
 {context}
 
-User:
+Current User Message:
 
 {message}
+
+Respond naturally while using the user's stored memories whenever they are relevant.
 """
 
         response = await self.ai.generate_text(

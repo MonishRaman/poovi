@@ -39,29 +39,31 @@ Assistant Response:
 
         )
 
-        if result.get("importance_score") is None:
+        # Default values
+        result.setdefault("remember", False)
+        result.setdefault("category", "Other")
+        result.setdefault("title", "")
+        result.setdefault("content", "")
+        result.setdefault("importance_level", "medium")
+        result.setdefault("importance_score", 5)
 
-            level = result.get("importance_level", "medium")
+        # Clean values
+        result["importance_level"] = (
+            str(result["importance_level"])
+            .strip()
+            .lower()
+        )
 
-            mapping = {
-                "low": 2,
-                "medium": 5,
-                "high": 9,
-            }
+        if result["importance_level"] not in ["low", "medium", "high"]:
+            result["importance_level"] = "medium"
 
-            result["importance_score"] = mapping.get(level, 5)
+        try:
+            result["importance_score"] = int(result["importance_score"])
+        except:
+            result["importance_score"] = 5
 
-        if result.get("importance_level") is None:
-
-            score = result.get("importance_score", 5)
-
-            if score >= 8:
-                result["importance_level"] = "high"
-
-            elif score >= 4:
-                result["importance_level"] = "medium"
-
-            else:
-                result["importance_level"] = "low"
+        print("\n========== MEMORY EXTRACTION ==========")
+        print(result)
+        print("=======================================\n")
 
         return MemoryExtraction(**result)
