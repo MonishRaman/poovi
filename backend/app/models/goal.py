@@ -3,11 +3,11 @@ from sqlalchemy import (
     String,
     Text,
     Integer,
-    Boolean,
-    ForeignKey,
     DateTime,
+    ForeignKey,
 )
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
+
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
 from app.database.base import Base
@@ -39,12 +39,12 @@ class Goal(Base, BaseModel):
     )
 
     status = Column(
-        String(20),
+        String(30),
         default="Active",
     )
 
     priority = Column(
-        String(20),
+        String(30),
         default="Medium",
     )
 
@@ -53,26 +53,12 @@ class Goal(Base, BaseModel):
         default=0,
     )
 
-    start_date = Column(
+    target_date = Column(
         DateTime(timezone=True),
         nullable=True,
-    )
-
-    due_date = Column(
-        DateTime(timezone=True),
-        nullable=True,
-    )
-
-    is_pinned = Column(
-        Boolean,
-        default=False,
-    )
-
-    tags = Column(
-        ARRAY(String),
-        default=list,
     )
 
     user = relationship(
         "User",
+        back_populates="goals",
     )
