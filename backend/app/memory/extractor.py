@@ -1,69 +1,69 @@
-from app.ai.manager import AIManager
-from app.ai.models.memory_extraction import MemoryExtraction
-from app.ai.prompts.memory_extraction import MEMORY_EXTRACTION_PROMPT
+# from app.ai.manager import AIManager
+# from app.ai.models.memory_extraction import MemoryExtraction
+# from app.ai.prompts.memory_extraction import MEMORY_EXTRACTION_PROMPT
 
 
-class MemoryExtractor:
+# class MemoryExtractor:
 
-    def __init__(self):
+#     def __init__(self):
 
-        self.ai = AIManager()
+#         self.ai = AIManager()
 
-    async def extract(
+#     async def extract(
 
-        self,
+#         self,
 
-        message,
+#         message,
 
-        response,
+#         response,
 
-    ):
+#     ):
 
-        prompt = f"""
+#         prompt = f"""
 
-User Message:
+# User Message:
 
-{message}
+# {message}
 
-Assistant Response:
+# Assistant Response:
 
-{response}
+# {response}
 
-"""
+# """
 
-        result = await self.ai.generate_json(
+#         result = await self.ai.generate_json(
 
-            system_prompt=MEMORY_EXTRACTION_PROMPT,
+#             system_prompt=MEMORY_EXTRACTION_PROMPT,
 
-            user_prompt=prompt,
+#             user_prompt=prompt,
 
-        )
+#         )
 
-        # Default values
-        result.setdefault("remember", False)
-        result.setdefault("category", "Other")
-        result.setdefault("title", "")
-        result.setdefault("content", "")
-        result.setdefault("importance_level", "medium")
-        result.setdefault("importance_score", 5)
+#         # Default values
+#         result.setdefault("remember", False)
+#         result.setdefault("category", "Other")
+#         result.setdefault("title", "")
+#         result.setdefault("content", "")
+#         result.setdefault("importance_level", "medium")
+#         result.setdefault("importance_score", 5)
 
-        # Clean values
-        result["importance_level"] = (
-            str(result["importance_level"])
-            .strip()
-            .lower()
-        )
+#         # Clean values
+#         result["importance_level"] = (
+#             str(result["importance_level"])
+#             .strip()
+#             .lower()
+#         )
 
-        if result["importance_level"] not in ["low", "medium", "high"]:
-            result["importance_level"] = "medium"
+#         if result["importance_level"] not in ["low", "medium", "high"]:
+#             result["importance_level"] = "medium"
 
-        try:
-            result["importance_score"] = int(result["importance_score"])
-        except:
-            result["importance_score"] = 5
+#         try:
+#             result["importance_score"] = int(result["importance_score"])
+#         except:
+#             result["importance_score"] = 5
 
-        print("\n========== MEMORY EXTRACTION ==========")
-        print(result)
-        print("=======================================\n")
+#         print("\n========== MEMORY EXTRACTION ==========")
+#         print(result)
+#         print("=======================================\n")
 
-        return MemoryExtraction(**result)
+#         return MemoryExtraction(**result)
