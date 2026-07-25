@@ -1,5 +1,3 @@
-from app.ai.memory_analyzer import MemoryAnalyzer
-from app.database.session import SessionLocal
 from app.repositories.memory_repository import MemoryRepository
 from app.schemas.memory import MemoryCreate
 
@@ -7,53 +5,32 @@ from app.schemas.memory import MemoryCreate
 class MemoryService:
 
     @staticmethod
-    def create_memory(*args, **kwargs):
-        if args and len(args) == 3 and not kwargs:
-            db, user, memory = args
+    def create_memory(
+        db,
+        user,
+        memory,
+    ):
 
-            analysis = MemoryAnalyzer.analyze(memory.content)
-
-            memory = memory.model_copy(update=analysis)
-
-            return MemoryRepository.create(
-                db,
-                user.id,
-                memory
-            )
-
-        user_id = kwargs["user_id"]
-        category = kwargs["category"]
-        title = kwargs["title"]
-        content = kwargs["content"]
-        importance_level = kwargs.get("importance_level", "medium")
-        importance_score = kwargs.get("importance_score", 3)
-
-        memory = MemoryCreate(
-            title=title,
-            content=content,
-            category=category,
-            importance_level=importance_level,
-            importance_score=importance_score,
+        memory_data = MemoryCreate(
+            title=memory.title,
+            content=memory.content,
+            category=memory.category,
+            importance_level=memory.importance_level,
+            importance_score=memory.importance_score,
             memory_type="Fact",
         )
 
-        db = SessionLocal()
-
-        try:
-            return MemoryRepository.create(
-                db,
-                user_id,
-                memory,
-            )
-
-        finally:
-            db.close()
+        return MemoryRepository.create(
+            db=db,
+            user_id=user.id,
+            memory=memory_data,
+        )
 
     @staticmethod
     def get_memories(db, user):
         return MemoryRepository.get_all(
             db,
-            user.id
+            user.id,
         )
 
     @staticmethod
@@ -61,7 +38,7 @@ class MemoryService:
         return MemoryRepository.get_by_id(
             db,
             user.id,
-            memory_id
+            memory_id,
         )
 
     @staticmethod
@@ -70,7 +47,7 @@ class MemoryService:
         memory = MemoryRepository.get_by_id(
             db,
             user.id,
-            memory_id
+            memory_id,
         )
 
         if memory is None:
@@ -79,7 +56,7 @@ class MemoryService:
         return MemoryRepository.update(
             db,
             memory,
-            data
+            data,
         )
 
     @staticmethod
@@ -88,7 +65,7 @@ class MemoryService:
         memory = MemoryRepository.get_by_id(
             db,
             user.id,
-            memory_id
+            memory_id,
         )
 
         if memory is None:
@@ -96,5 +73,5 @@ class MemoryService:
 
         MemoryRepository.delete(
             db,
-            memory
+            memory,
         )

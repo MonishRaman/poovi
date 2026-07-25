@@ -60,3 +60,8 @@ class User(Base, BaseModel):
     "Goal",
     back_populates="user",
     )
+    identity_traits = relationship(
+    "UserIdentity",
+    back_populates="user",
+    cascade="all, delete-orphan",
+    )
