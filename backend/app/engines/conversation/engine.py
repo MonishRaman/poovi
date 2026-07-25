@@ -2,6 +2,7 @@ from app.context.service import ContextService
 from app.chat.service import ChatService
 from app.container.dependencies import get_memory_service
 from app.memory.extractor import MemoryExtractor
+from app.engines.goals.goal_engine import GoalEngine
 
 
 class ConversationEngine:
@@ -11,6 +12,7 @@ class ConversationEngine:
         self.chat_service = ChatService()
         self.memory_extractor = MemoryExtractor()
         self.memory_service = get_memory_service()
+        self.goal_engine = GoalEngine()
 
     async def process(
         self,
@@ -56,5 +58,10 @@ class ConversationEngine:
                 importance_score=memory.importance_score,
 
             )
+
+        await self.goal_engine.process(
+            user.id,
+            message,
+        )
 
         return response
