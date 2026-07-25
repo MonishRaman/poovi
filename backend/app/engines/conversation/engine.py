@@ -1,8 +1,10 @@
-from app.context.service import ContextService
 from app.chat.service import ChatService
+from app.core.logger import logger
 
-from app.engines.cognition.analyzer import CognitiveAnalyzer
+from app.engines.cognition.pipeline import CognitivePipeline
 from app.engines.decision.decision_engine import DecisionEngine
+
+from app.services.context.context_service import ContextService
 
 
 class ConversationEngine:
@@ -10,7 +12,9 @@ class ConversationEngine:
     def __init__(self):
 
         self.chat_service = ChatService()
-        self.cognition = CognitiveAnalyzer()
+
+        self.cognition = CognitivePipeline()
+
         self.decision = DecisionEngine()
 
     async def process(
@@ -20,40 +24,35 @@ class ConversationEngine:
         message: str,
     ):
 
-        # -----------------------------
-        # Step 1 : Build Context
-        # -----------------------------
+        # Build Context
         context = ContextService.build_context(
             db=db,
             user_id=user.id,
             user_message=message,
         )
 
-        # -----------------------------
-        # Step 2 : Cognitive Analysis
-        # -----------------------------
-        analysis = await self.cognition.analyze(
+        # Cognitive Analysis
+        analysis, confidence = await self.cognition.analyze(
             message
         )
 
-        # -----------------------------
-        # Step 3 : Save Memory / Goals
-        # -----------------------------
+        logger.info("Cognitive Analysis")
+        logger.info(analysis.model_dump())
+        logger.info(f"Confidence: {confidence}")
+
+        # Decision Engine
         await self.decision.process(
             db=db,
             user=user,
+            message=message,
             analysis=analysis,
+            confidence=confidence,
         )
 
-        # -----------------------------
-        # Step 4 : Generate AI Response
-        # -----------------------------
+        # Generate Response
         response = await self.chat_service.generate(
             message=message,
             context=context,
         )
 
-        # -----------------------------
-        # Step 5 : Return Response
-        # -----------------------------
         return response

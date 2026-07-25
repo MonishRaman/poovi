@@ -1,32 +1,53 @@
 from app.services.memory.memory_service import MemoryService
 from app.services.goal.goal_service import GoalService
+from app.engines.identity.engine import IdentityEngine
 
 
 class DecisionEngine:
 
+    def __init__(self):
+        self.identity_engine = IdentityEngine()
+
     async def process(
         self,
-        user_id,
+        db,
+        user,
+        message,
         analysis,
+        confidence,
     ):
 
+        # Ignore low-confidence analysis
+        if confidence < 1.25:
+            return
+
+        # -----------------------------
+        # Save Memory
+        # -----------------------------
         if analysis.memory.should_store:
 
             MemoryService.create_memory(
-                user_id=user_id,
-                title=analysis.memory.title,
-                content=analysis.memory.content,
-                category=analysis.memory.category,
-                importance_level=analysis.memory.importance_level,
-                importance_score=analysis.memory.importance_score,
+                db=db,
+                user=user,
+                memory=analysis.memory,
             )
 
+        # -----------------------------
+        # Save Goal
+        # -----------------------------
         if analysis.goal.is_goal:
 
             GoalService.create_goal(
-                user_id=user_id,
-                title=analysis.goal.title,
-                description=analysis.goal.description,
-                category=analysis.goal.category,
-                priority=analysis.goal.priority,
+                db=db,
+                user=user,
+                goal=analysis.goal,
             )
+
+        # -----------------------------
+        # Update Identity
+        # -----------------------------
+        await self.identity_engine.process(
+            db=db,
+            user=user,
+            message=message,   # <-- Original user message
+        )
