@@ -1,8 +1,10 @@
-import json
+import logging
 import httpx
 
 from app.ai.providers.base import BaseAIProvider
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class GeminiProvider(BaseAIProvider):
@@ -22,9 +24,11 @@ class GeminiProvider(BaseAIProvider):
         user_prompt: str,
     ) -> str:
 
+        logger.info(f"Sending request to Gemini ({self.model})")
+
         headers = {
             "Content-Type": "application/json",
-            "X-goog-api-key": self.api_key,
+            "X-goog-api-key": self.api_key or "",
         }
 
         payload = {
@@ -39,7 +43,7 @@ class GeminiProvider(BaseAIProvider):
             ]
         }
 
-        async with httpx.AsyncClient(timeout=60) as client:
+        async with httpx.AsyncClient(timeout=settings.AI_TIMEOUT) as client:
 
             response = await client.post(
                 self.url,
@@ -50,48 +54,7 @@ class GeminiProvider(BaseAIProvider):
         response.raise_for_status()
 
         data = response.json()
+
+        logger.info("Gemini response received successfully")
 
         return data["candidates"][0]["content"]["parts"][0]["text"]
-
-    async def generate_json(
-        self,
-        system_prompt: str,
-        user_prompt: str,
-    ):
-
-        headers = {
-            "Content-Type": "application/json",
-            "X-goog-api-key": self.api_key,
-        }
-
-        payload = {
-            "contents": [
-                {
-                    "parts": [
-                        {
-                            "text": f"{system_prompt}\n\n{user_prompt}"
-                        }
-                    ]
-                }
-            ]
-        }
-
-        async with httpx.AsyncClient(timeout=60) as client:
-
-            response = await client.post(
-                self.url,
-                headers=headers,
-                json=payload,
-            )
-
-        response.raise_for_status()
-
-        data = response.json()
-
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-
-        text = text.replace("```json", "")
-        text = text.replace("```", "")
-        text = text.strip()
-
-        return json.loads(text)

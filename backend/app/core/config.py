@@ -11,13 +11,18 @@ class Settings(BaseSettings):
     ALGORITHM: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int
 
-    PREFERRED_AI_PROVIDER: str
+    PREFERRED_AI_PROVIDER: str = "gemini"
 
     GEMINI_API_KEY: str | None = None
-
     OPENAI_API_KEY: str | None = None
+    ANTHROPIC_API_KEY: str | None = None
 
-    GEMINI_MODEL: str
+    GEMINI_MODEL: str = "gemini-flash-latest"
+    OPENAI_MODEL: str = "gpt-5"
+    ANTHROPIC_MODEL: str = "claude-sonnet-4"
+
+    AI_TIMEOUT: int = 60
+    AI_RETRY_COUNT: int = 3
 
     model_config = SettingsConfigDict(
         env_file=".env",

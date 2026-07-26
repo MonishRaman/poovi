@@ -8,13 +8,5 @@ class BaseAIProvider(ABC):
         self,
         system_prompt: str,
         user_prompt: str,
-    ):
-        pass
-
-    @abstractmethod
-    async def generate_json(
-        self,
-        system_prompt: str,
-        user_prompt: str,
-    ):
+    ) -> str:
         pass

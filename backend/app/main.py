@@ -8,6 +8,7 @@ from app.api.memory import router as memory_router
 from app.chat.router import router as chat_router
 from app.api.goals import router as goals_router
 from app.api.brain import router as brain_router
+from app.api.planner import router as planner_router
 
 
 app = FastAPI(
@@ -27,6 +28,12 @@ app.include_router(
     brain_router,
     prefix="/api/v1",
 )
+app.include_router(
+    planner_router,
+    prefix="/api/v1",
+)
+
+
 
 @app.get("/")
 def root():

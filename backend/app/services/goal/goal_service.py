@@ -21,11 +21,13 @@ class GoalService:
             target_date=None,
         )
 
-        return GoalRepository.create(
+        created_goal = GoalRepository.create(
             db=db,
             user_id=user.id,
             goal=goal_data,
         )
+
+        return created_goal
 
     @staticmethod
     def get_goals(db, user):
