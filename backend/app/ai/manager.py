@@ -1,45 +1,29 @@
-from app.core.config import settings
-from app.ai.providers.openai_provider import OpenAIProvider
-from app.ai.providers.gemini_provider import GeminiProvider
-from app.ai.provider_factory import ProviderFactory
+from app.ai.orchestrator import AIOrchestrator
+from app.ai.models.request import AIRequest
+
 
 class AIManager:
 
     def __init__(self):
-
-        self.provider = ProviderFactory.create()
-
-        provider = settings.PREFERRED_AI_PROVIDER.lower()
-
-        if provider == "openai":
-            self.provider = OpenAIProvider()
-
-        elif provider == "gemini":
-            self.provider = GeminiProvider()
-
-        else:
-            raise ValueError(
-                "Unsupported AI Provider"
-            )
+        self.orchestrator = AIOrchestrator()
 
     async def generate_text(
         self,
         system_prompt: str,
         user_prompt: str,
+        provider: str | None = None,
+        temperature: float = 0.2,
+        max_tokens: int = 2048,
     ) -> str:
 
-        return await self.provider.generate(
-            system_prompt,
-            user_prompt,
+        request = AIRequest(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            provider=provider,
+            temperature=temperature,
+            max_tokens=max_tokens,
         )
 
-    async def generate_json(
-        self,
-        system_prompt: str,
-        user_prompt: str,
-    ):
+        response = await self.orchestrator.generate(request)
 
-        return await self.provider.generate_json(
-            system_prompt,
-            user_prompt,
-        )
+        return response.content
