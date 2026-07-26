@@ -9,6 +9,7 @@ from app.chat.router import router as chat_router
 from app.api.goals import router as goals_router
 from app.api.brain import router as brain_router
 from app.api.planner import router as planner_router
+from app.api.knowledge import router as knowledge_router
 
 
 app = FastAPI(
@@ -32,7 +33,10 @@ app.include_router(
     planner_router,
     prefix="/api/v1",
 )
-
+app.include_router(
+    knowledge_router,
+    prefix="/api/v1",
+)
 
 
 @app.get("/")

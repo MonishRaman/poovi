@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.database.connection import get_db
+from app.database.session import get_db
 from app.security.dependencies import get_current_user
 
 from app.repositories.goal_repository import GoalRepository

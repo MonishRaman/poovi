@@ -1,5 +1,5 @@
-from app.ai.orchestrator import AIOrchestrator
 from app.ai.models.request import AIRequest
+from app.ai.orchestrator import AIOrchestrator
 
 
 class AIManager:
@@ -27,3 +27,14 @@ class AIManager:
         response = await self.orchestrator.generate(request)
 
         return response.content
+
+    async def generate_embedding(
+        self,
+        text: str,
+        provider: str | None = None,
+    ) -> list[float]:
+
+        return await self.orchestrator.generate_embedding(
+            text=text,
+            provider=provider,
+        )
