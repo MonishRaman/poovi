@@ -27,12 +27,14 @@ async def chat(
 
     engine = ConversationEngine()
 
-    response = await engine.process(
-        user=current_user,
+    result = await engine.process(
         db=db,
+        user=current_user,
+        conversation_id=request.conversation_id,
         message=request.message,
     )
 
     return ChatResponse(
-        response=response
+        response=result["response"],
+        conversation_id=result["conversation_id"],
     )

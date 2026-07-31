@@ -8,6 +8,7 @@ class BaseContextProvider(ABC):
         self,
         db,
         user,
+        conversation_id,
         message: str,
     ):
         pass

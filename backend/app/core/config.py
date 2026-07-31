@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     # AI Models
     # --------------------------------------------------
     GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-flash-latest"
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-2"
 
     OPENAI_MODEL: str = "gpt-5"

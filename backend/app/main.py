@@ -10,6 +10,7 @@ from app.api.goals import router as goals_router
 from app.api.brain import router as brain_router
 from app.api.planner import router as planner_router
 from app.api.knowledge import router as knowledge_router
+from app.api.conversations import router as conversations_router
 
 
 app = FastAPI(
@@ -21,6 +22,7 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(memory_router)
 app.include_router(chat_router)
+app.include_router(conversations_router)
 app.include_router(
     goals_router,
     prefix="/api/v1",

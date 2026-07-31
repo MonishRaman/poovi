@@ -5,7 +5,8 @@ client = genai.Client(
 )
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    # model="gemini-2.5-flash",
+    model="gemini-flash-latest",
     contents="Say hello in one sentence."
 )
 
