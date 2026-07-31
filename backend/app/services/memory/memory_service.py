@@ -1,8 +1,28 @@
+from app.engines.memory.engine import MemoryEngine
 from app.repositories.memory_repository import MemoryRepository
 from app.schemas.memory import MemoryCreate
 
 
 class MemoryService:
+
+    engine = MemoryEngine()
+
+    @classmethod
+    async def get_relevant_memories(
+        cls,
+        db,
+        user,
+        message: str,
+        limit: int = 10,
+    ):
+        if not user or not db:
+            return []
+        return await cls.engine.retrieve(
+            db=db,
+            user=user,
+            message=message,
+            limit=limit,
+        )
 
     @staticmethod
     def create_memory(

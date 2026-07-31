@@ -13,23 +13,29 @@ class ChatService:
         context: str = "",
     ):
 
-        prompt = f"""
+        system_prompt = """
 You are Poovi.
 
-Relevant User Context:
+You are an intelligent AI companion.
+
+Always use the provided context when relevant.
+
+Do not invent facts.
+"""
+
+        user_prompt = f"""
+Context
 
 {context}
 
-Current User Message:
+User
 
 {message}
-
-Respond naturally while using the user's stored memories whenever they are relevant.
 """
 
         response = await self.ai.generate_text(
-            system_prompt="",
-            user_prompt=prompt,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
         )
 
         return response

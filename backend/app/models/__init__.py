@@ -7,3 +7,4 @@ from app.models.brain_snapshot import BrainSnapshot
 from app.models.goal_plan import GoalPlan
 from app.models.milestone import Milestone
 from app.models.task import Task
+from app.models.conversation import Conversation, ConversationMessage

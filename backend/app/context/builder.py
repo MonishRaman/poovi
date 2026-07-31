@@ -1,22 +1,42 @@
+from app.context.models.context_item import ContextItem
+from app.context.providers.conversation_provider import ConversationProvider
+from app.context.providers.profile_provider import ProfileProvider
+from app.context.providers.memory_provider import MemoryProvider
+from app.context.providers.planner_provider import PlannerProvider
+from app.context.providers.knowledge_provider import KnowledgeProvider
+from app.context.providers.brain_provider import BrainProvider
+
+
 class ContextBuilder:
 
-    @staticmethod
-    def build(memories):
+    def __init__(self):
+        self.providers = [
+            ConversationProvider(),
+            ProfileProvider(),
+            MemoryProvider(),
+            PlannerProvider(),
+            KnowledgeProvider(),
+            BrainProvider(),
+        ]
 
-        if not memories:
-            return ""
+    async def build(
+        self,
+        db,
+        user,
+        message,
+    ) -> list[ContextItem]:
 
-        sections = []
+        contexts = []
 
-        for memory in memories[:8]:
-
-            sections.append(
-                f"""
-Title: {memory.title}
-Category: {memory.category}
-Importance: {memory.importance_level}
-Content: {memory.content}
-"""
+        for provider in self.providers:
+            res = await provider.get_context(
+                db,
+                user,
+                message,
             )
+            if isinstance(res, list):
+                contexts.extend(res)
+            elif res is not None:
+                contexts.append(res)
 
-        return "\n".join(sections)
+        return contexts
