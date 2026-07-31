@@ -22,12 +22,16 @@ class ConversationEngine:
         user,
         db,
         message: str,
+        conversation_id=None,
     ):
 
+        if conversation_id is not None and user is not None:
+            setattr(user, "active_conversation_id", conversation_id)
+
         # Build Context
-        context = ContextService.build_context(
+        context = await ContextService.build_context(
             db=db,
-            user_id=user.id,
+            user=user,
             user_message=message,
         )
 

@@ -51,6 +51,11 @@ class User(Base, BaseModel):
         nullable=True,
     )
 
+    active_conversation_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        nullable=True,
+    )
+
     memories = relationship(
     "Memory",
     back_populates="user",

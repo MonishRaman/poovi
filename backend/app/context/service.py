@@ -1,41 +1,37 @@
 from app.context.builder import ContextBuilder
-from app.context.keywords import KeywordExtractor
 from app.context.ranker import ContextRanker
-from app.context.retriever import ContextRetriever
+from app.context.prompt_builder import PromptBuilder
 
 
 class ContextService:
 
     @staticmethod
-    def build_context(
+    async def build_context(
         db,
-        user_id,
-        user_message: str,
-    ):
+        user=None,
+        user_message: str = "",
+        user_id=None,
+    ) -> str:
+        builder = ContextBuilder()
+        ranker = ContextRanker()
+        prompt_builder = PromptBuilder()
 
-        keywords = KeywordExtractor.extract(
-            user_message
+        target_user = user if user is not None else user_id
+
+        items = await builder.build(
+            db=db,
+            user=target_user,
+            message=user_message,
         )
 
-        memories = ContextRetriever.retrieve(
-            db,
-            user_id,
-            keywords,
-        )
+        ranked_items = ranker.rank(items)
 
-        ranked = ContextRanker.rank(
-            memories,
-            keywords,
-        )
-
-        context = ContextBuilder.build(
-            ranked
-        )
+        formatted_context = prompt_builder.build(ranked_items)
 
         print("\n" + "=" * 60)
         print("POOVI CONTEXT")
         print("=" * 60)
-        print(context)
+        print(formatted_context)
         print("=" * 60 + "\n")
 
-        return context
+        return formatted_context

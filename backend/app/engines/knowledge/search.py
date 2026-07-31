@@ -1,18 +1,33 @@
-class SemanticSearch:
+from app.engines.knowledge.embedding import EmbeddingEngine
+from app.repositories.document_chunk_repository import DocumentChunkRepository
+
+
+class SemanticSearchEngine:
+
+    def __init__(self):
+        self.embedding = EmbeddingEngine()
 
     async def search(
         self,
         db,
-        user_id,
-        query,
+        user,
+        query: str,
+        limit: int = 5,
     ):
-
         """
-        Generate query embedding.
-
-        Search pgvector.
-
-        Return top chunks.
+        Search the vector database
+        and return the most relevant chunks.
         """
+        if not db or not user or not user.id:
+            return []
 
-        pass
+        query_embedding = await self.embedding.generate_embedding(
+            query
+        )
+
+        return DocumentChunkRepository.semantic_search(
+            db=db,
+            user_id=user.id,
+            embedding=query_embedding,
+            limit=limit,
+        )

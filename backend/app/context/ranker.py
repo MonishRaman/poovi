@@ -1,30 +1,19 @@
-from app.context.scorer import ContextScorer
+from app.context.models.context_item import ContextItem
 
 
 class ContextRanker:
 
-    @staticmethod
-    def rank(memories, keywords):
+    MAX_ITEMS = 25
 
-        scored = []
+    def rank(
+        self,
+        items: list[ContextItem],
+    ) -> list[ContextItem]:
 
-        for memory in memories:
-
-            score = ContextScorer.score(
-                memory,
-                keywords,
-            )
-
-            scored.append(
-                (score, memory)
-            )
-
-        scored.sort(
-            key=lambda x: x[0],
+        ranked = sorted(
+            items,
+            key=lambda x: (getattr(x, "priority", 0), getattr(x, "score", 0.0)),
             reverse=True,
         )
 
-        return [
-            memory
-            for score, memory in scored
-        ]
+        return ranked[: self.MAX_ITEMS]

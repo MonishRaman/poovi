@@ -11,8 +11,28 @@ from app.repositories.document_chunk_repository import (
 
 class KnowledgeService:
 
+    engine = KnowledgeEngine()
+
     def __init__(self):
         self.engine = KnowledgeEngine()
+
+    @classmethod
+    async def get_relevant_chunks(
+        cls,
+        db,
+        user,
+        message: str,
+        limit: int = 5,
+    ):
+        if not user or not db:
+            return []
+
+        return await cls.engine.search.search(
+            db=db,
+            user=user,
+            query=message,
+            limit=limit,
+        )
 
     async def upload_document(
         self,
