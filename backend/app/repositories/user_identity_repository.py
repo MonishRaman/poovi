@@ -13,34 +13,32 @@ class UserIdentityRepository:
         value,
         confidence,
     ):
-
-        identity = (
-            db.query(UserIdentity)
-            .filter(
-                UserIdentity.user_id == user_id,
-                UserIdentity.trait == trait,
-            )
-            .first()
-        )
-
-        if identity:
-
-            identity.value = value
-            identity.confidence = confidence
-
-        else:
-
-            identity = UserIdentity(
-                user_id=user_id,
-                trait=trait,
-                value=value,
-                confidence=confidence,
+        try:
+            identity = (
+                db.query(UserIdentity)
+                .filter(
+                    UserIdentity.user_id == user_id,
+                    UserIdentity.trait == trait,
+                )
+                .first()
             )
 
-            db.add(identity)
+            if identity:
+                identity.value = value
+                identity.confidence = confidence
+            else:
+                identity = UserIdentity(
+                    user_id=user_id,
+                    trait=trait,
+                    value=value,
+                    confidence=confidence,
+                )
+                db.add(identity)
 
-        db.commit()
-
-        db.refresh(identity)
-
-        return identity
+            db.commit()
+            db.refresh(identity)
+            return identity
+        except Exception as e:
+            db.rollback()
+            print("USER IDENTITY UPSERT ERROR:", repr(e))
+            raise

@@ -9,6 +9,7 @@ class KnowledgeProvider(BaseContextProvider):
         self,
         db,
         user,
+        conversation_id,
         message: str,
     ):
         if not user or not db:

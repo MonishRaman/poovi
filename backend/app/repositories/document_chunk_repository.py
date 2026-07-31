@@ -9,24 +9,28 @@ class DocumentChunkRepository:
         db,
         chunk,
     ):
-
-        db.add(chunk)
-
-        db.commit()
-
-        db.refresh(chunk)
-
-        return chunk
+        try:
+            db.add(chunk)
+            db.commit()
+            db.refresh(chunk)
+            return chunk
+        except Exception as e:
+            db.rollback()
+            print("CREATE CHUNK ERROR:", repr(e))
+            raise
 
     @staticmethod
     def bulk_create(
         db,
         chunks,
     ):
-
-        db.add_all(chunks)
-
-        db.commit()
+        try:
+            db.add_all(chunks)
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            print("BULK CREATE CHUNKS ERROR:", repr(e))
+            raise
 
     @staticmethod
     def semantic_search(
@@ -51,5 +55,7 @@ class DocumentChunkRepository:
                 .limit(limit)
                 .all()
             )
-        except Exception:
+        except Exception as e:
+            db.rollback()
+            print("SEMANTIC SEARCH ERROR:", repr(e))
             return []

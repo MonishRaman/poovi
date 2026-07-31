@@ -9,9 +9,9 @@ class ProfileProvider(BaseContextProvider):
         self,
         db,
         user,
+        conversation_id,
         message: str,
     ):
-
         if user is None:
             return []
 

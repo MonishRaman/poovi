@@ -8,6 +8,7 @@ class BrainProvider(BaseContextProvider):
         self,
         db,
         user,
+        conversation_id,
         message: str,
     ):
         return []

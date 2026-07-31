@@ -4,10 +4,7 @@ from uuid import uuid4
 
 from fastapi import UploadFile
 
-from app.core.config import (
-    DOCUMENT_STORAGE,
-    SUPPORTED_DOCUMENT_TYPES,
-)
+from app.core.config import settings
 
 
 class DocumentService:
@@ -17,14 +14,14 @@ class DocumentService:
 
         extension = Path(upload.filename).suffix.lower()
 
-        if extension not in SUPPORTED_DOCUMENT_TYPES:
+        if extension not in settings.SUPPORTED_DOCUMENT_TYPES:
             raise ValueError("Unsupported file type.")
 
         filename = f"{uuid4()}{extension}"
 
-        filepath = DOCUMENT_STORAGE / filename
+        filepath = settings.DOCUMENT_STORAGE / filename
 
-        DOCUMENT_STORAGE.mkdir(
+        settings.DOCUMENT_STORAGE.mkdir(
             parents=True,
             exist_ok=True,
         )

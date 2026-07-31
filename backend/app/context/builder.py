@@ -23,16 +23,18 @@ class ContextBuilder:
         self,
         db,
         user,
-        message,
+        conversation_id,
+        message: str,
     ) -> list[ContextItem]:
 
         contexts = []
 
         for provider in self.providers:
             res = await provider.get_context(
-                db,
-                user,
-                message,
+                db=db,
+                user=user,
+                conversation_id=conversation_id,
+                message=message,
             )
             if isinstance(res, list):
                 contexts.extend(res)

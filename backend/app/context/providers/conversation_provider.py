@@ -1,6 +1,7 @@
 from app.context.models.context_item import ContextItem
 from app.context.providers.base import BaseContextProvider
 from app.repositories.conversation_repository import ConversationRepository
+from app.services.conversation.conversation_service import ConversationService
 
 
 class ConversationProvider(BaseContextProvider):
@@ -9,16 +10,23 @@ class ConversationProvider(BaseContextProvider):
         self,
         db,
         user,
+        conversation_id,
         message: str,
     ):
-        active_conversation_id = getattr(user, "active_conversation_id", None) if user else None
+        if not conversation_id or not db or not user:
+            return []
 
-        if not active_conversation_id:
+        # Validate conversation ownership
+        if not ConversationService.validate_user_access(
+            db=db,
+            conversation_id=conversation_id,
+            user_id=user.id,
+        ):
             return []
 
         messages = ConversationRepository.get_recent_messages(
             db=db,
-            conversation_id=active_conversation_id,
+            conversation_id=conversation_id,
             limit=10,
         )
 
