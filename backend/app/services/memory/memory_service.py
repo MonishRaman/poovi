@@ -30,14 +30,22 @@ class MemoryService:
         user,
         memory,
     ):
+        raw_title = getattr(memory, "title", None)
+        title = raw_title if raw_title else (memory.content[:40] if getattr(memory, "content", None) else "Memory")
+        raw_category = getattr(memory, "category", None)
+        category = raw_category if raw_category else "general"
+        raw_type = getattr(memory, "memory_type", None)
+        memory_type = raw_type if raw_type else "fact"
 
         memory_data = MemoryCreate(
-            title=memory.title,
+            title=title,
             content=memory.content,
-            category=memory.category,
-            importance_level=memory.importance_level,
-            importance_score=memory.importance_score,
-            memory_type="Fact",
+            category=category,
+            importance_level=getattr(memory, "importance_level", "medium") or "medium",
+            importance_score=getattr(memory, "importance_score", 3) or 3,
+            memory_type=memory_type,
+            source=getattr(memory, "source", "user") or "user",
+            tags=getattr(memory, "tags", []) or [],
         )
 
         return MemoryRepository.create(

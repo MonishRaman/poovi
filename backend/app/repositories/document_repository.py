@@ -20,6 +20,33 @@ class DocumentRepository:
         return document
 
     @staticmethod
+    def get_all(db, user_id):
+        return (
+            db.query(Document)
+            .filter(Document.user_id == user_id)
+            .order_by(Document.created_at.desc())
+            .all()
+        )
+
+    @staticmethod
+    def get_by_id(db, user_id, doc_id):
+        return (
+            db.query(Document)
+            .filter(Document.id == doc_id, Document.user_id == user_id)
+            .first()
+        )
+
+    @staticmethod
+    def delete(db, user_id, doc_id):
+        doc = db.query(Document).filter(Document.id == doc_id, Document.user_id == user_id).first()
+        if doc:
+            db.query(DocumentChunk).filter(DocumentChunk.document_id == doc_id).delete()
+            db.delete(doc)
+            db.commit()
+            return True
+        return False
+
+    @staticmethod
     def count_documents(db, user_id):
         return (
             db.query(func.count(Document.id))

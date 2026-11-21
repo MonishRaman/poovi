@@ -26,4 +26,11 @@ class PlannerEngine:
             user_prompt=prompt,
         )
 
-        return GoalPlanModel.model_validate_json(response)
+        clean_response = response.strip()
+        if clean_response.startswith("```"):
+            clean_response = clean_response.split("\n", 1)[1] if "\n" in clean_response else clean_response
+            if clean_response.endswith("```"):
+                clean_response = clean_response.rsplit("```", 1)[0]
+            clean_response = clean_response.strip()
+
+        return GoalPlanModel.model_validate_json(clean_response)

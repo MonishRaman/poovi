@@ -1,212 +1,162 @@
-# Poovi — Personal Intelligence Platform
+# 🌸 Poovi — Personal AI Operating System
 
-**Poovi** is an AI-powered personal intelligence platform and long-term companion designed to remember a user's journey, manage memories and identity profiles, break down goals, and provide tailored AI reasoning and assistance over time.
-
----
-
-## 🌟 Overview & Product Vision
-
-Unlike traditional transactional AI chat interfaces, **Poovi** maintains persistent cognitive context about the user. By combining structured long-term memory, identity profiles, goal tracking, and dynamic context snapshots, Poovi acts as a personal co-pilot for self-improvement and progress tracking.
-
-### Core Pillars
-
-1. **Persistent Memory & Context**: Remembers personal details, preferences, key moments, and decisions across sessions.
-2. **Goal & Action Tracking**: Breaks down long-term ambitions into actionable sub-goals and milestones.
-3. **Cognitive Brain Architecture**: Dynamically synthesizes identity, active goals, and recent memories into an AI context prompt.
-4. **Provider-Agnostic AI Engine**: Flexible LLM integration supporting Google Gemini, OpenAI, and Anthropic backends.
+**Poovi** is a personal AI operating system that understands your conversations, knowledge base, persistent memories, goals, and strategic plans — proactively helping you accomplish things.
 
 ---
 
-## 🏗️ Architecture & Technology Stack
+## 🌟 Architecture Overview
 
-```
-                               ┌─────────────────────────┐
-                               │   React 19 + Vite 8     │
-                               │   Frontend Web App      │
-                               └────────────┬────────────┘
-                                            │ HTTP / REST
-                                            ▼
-                               ┌─────────────────────────┐
-                               │  FastAPI Backend (Py)   │
-                               └──────┬──────────────┬───┘
-                                      │              │
-                                      ▼              ▼
-                       ┌────────────────────┐  ┌───────────────────┐
-                       │  SQLAlchemy + DB   │  │   AIManager Layer │
-                       │ (PostgreSQL/SQLite)│  │(Gemini/OpenAI/etc)│
-                       └────────────────────┘  └───────────────────┘
-```
-
-### Frontend (`frontend/web`)
-- **Framework**: React 19, TypeScript
-- **Build Tool & Server**: Vite 8
-- **Routing**: React Router v7 (`src/router/AppRouter.tsx`)
-- **Styling**: Vanilla CSS with curated color schemes and modular stylesheets (`App.css`, `index.css`, `LandingPage.css`)
-- **Pages**: Landing Page, Authentication / Login, User Dashboard, 404 Not Found
-
-### Backend (`backend/app`)
-- **Framework**: Python 3.11+, FastAPI
-- **Database ORM**: SQLAlchemy 2.0 with Alembic migration support
-- **Data Validation & Settings**: Pydantic v2 & `pydantic-settings`
-- **Security & Auth**: PyJWT, Passlib (bcrypt password hashing)
-- **Architecture**: Layered architecture (API Router → Service → Repository → Database Model)
-
-### AI & Cognitive Brain Layer (`backend/app/brain` & `backend/app/ai`)
-- **AIManager**: Unified multi-provider abstraction supporting **Google Gemini** (`gemini_provider.py`), **OpenAI**, and **Anthropic**.
-- **Brain Engine (`BrainEngine`)**: Aggregates user profile, identity, goals, and memories via modular providers to construct context-rich brain snapshots.
-- **Memory Analyzer**: Background AI process that automatically parses user interaction text to categorize and extract long-term memories.
-
----
-
-## 📁 Repository Structure
-
-```
-poovi/
-├── README.md                 # Main project documentation
-├── LICENSE                   # Open-source license
-├── backend/                  # FastAPI Python Application
-│   ├── alembic.ini           # Alembic database migration config
-│   ├── requirements.txt      # Python dependencies
-│   ├── migrations/           # Database migration scripts
-│   └── app/
-│       ├── main.py           # FastAPI entrypoint and router registration
-│       ├── ai/               # Multi-provider LLM manager & memory analyzer
-│       ├── api/              # HTTP API Endpoints (auth, users, memory, goals, brain, database)
-│       ├── brain/            # Cognitive Brain engine, prompt builders, providers
-│       ├── chat/             # Interactive chat service and router
-│       ├── core/             # App configuration, enums, logging
-│       ├── database/         # SQLAlchemy session & connection management
-│       ├── models/           # SQLAlchemy DB models (User, Goal, Memory, BrainSnapshot, etc.)
-│       ├── repositories/     # Database access layer
-│       ├── schemas/          # Pydantic request & response contracts
-│       ├── security/         # Auth dependencies & JWT security utilities
-│       └── services/         # Core business logic services
-├── frontend/                 # Web Application
-│   └── web/
-│       ├── package.json      # Dependencies and npm scripts
-│       ├── vite.config.ts    # Vite bundler configuration
-│       └── src/
-│           ├── main.tsx      # Application entrypoint
-│           ├── components/   # UI components (common, layout, ui)
-│           ├── pages/        # Route-level page views (LandingPage, Dashboard, LoginPage, NotFound)
-│           └── router/       # React Router setup
-├── docs/                     # Product & Engineering Documentation
-│   ├── Architecture/         # Cognitive Brain & System Architecture specs (Poovi-Brain-v1.md)
-│   ├── PRD/                  # Product Requirement Documents (poovi-v1.md)
-│   ├── Database/             # ERD diagrams & database schemas (ERD-v1.md)
-│   ├── API/                  # API specification & contracts (API-v1.md)
-│   ├── Engineering/          # Coding standards & guidelines
-│   ├── Product/              # Product roadmap and milestone notes
-│   └── founder-journal.md    # Working journal for product decisions & goals
-├── docker/                   # Container definitions (Docker / Docker Compose)
-└── scripts/                  # Automation scripts
+```text
+                         ┌─────────────────────┐
+                         │       USER          │
+                         │                     │
+                         │ Chat / Voice / Files│
+                         │ Tasks / Goals       │
+                         └──────────┬──────────┘
+                                    │
+                                    ▼
+                         ┌─────────────────────┐
+                         │    POOVI FRONTEND   │
+                         │                     │
+                         │ React 19 + Vite 8   │
+                         │ Dashboard (5 Views) │
+                         │ Chat with Citations │
+                         │ Knowledge RAG       │
+                         │ Goals & Planner     │
+                         │ Persistent Memory   │
+                         │ Cognitive Brain     │
+                         └──────────┬──────────┘
+                                    │
+                              REST / SSE Stream
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │        FASTAPI API          │
+                    │                             │
+                    │ Auth & Users                │
+                    │ Conversations (REST)        │
+                    │ Chat & SSE Streaming        │
+                    │ Knowledge (Upload & Search) │
+                    │ Memory Management           │
+                    │ Goals & AI Planner          │
+                    │ Cognitive Brain Snapshot    │
+                    └──────────────┬──────────────┘
+                                   │
+                                   ▼
+                    ┌─────────────────────────────┐
+                    │      COGNITIVE LAYER        │
+                    │                             │
+                    │ Decision Engine             │
+                    │ Tool Orchestrator           │
+                    │ Context Engine & Ranking    │
+                    │ Prompt Boundary Protection  │
+                    │ AI Orchestrator             │
+                    └──────────────┬──────────────┘
+                                   │
+              ┌────────────────────┼─────────────────────┐
+              │                    │                     │
+              ▼                    ▼                     ▼
+       ┌────────────┐       ┌────────────┐       ┌────────────┐
+       │ Knowledge  │       │  Memory    │       │  Planner   │
+       │   Engine   │       │  Engine    │       │   Engine   │
+       └─────┬──────┘       └─────┬──────┘       └─────┬──────┘
+             │                    │                     │
+             ▼                    ▼                     ▼
+       PDFs/Notes           Preferences             Goals
+       Text Chunks          Personal Facts          Milestones
+       768-d Vectors        Learned Rules           Action Tasks
+       pgvector DB          PostgreSQL              PostgreSQL
 ```
 
 ---
 
-## ⚡ Quickstart & Local Setup
+## 🚀 Running the Project
 
 ### Prerequisites
 
-- **Python**: 3.11+
-- **Node.js**: 18+
-- **Database**: SQLite (default for development) or PostgreSQL
+- **Python**: 3.10+ (virtualenv created at `backend/.venv`)
+- **Node.js**: 18+ (tested on Node 20 / 22)
+- **Database**: PostgreSQL with `pgvector` enabled (configured in `.env`)
 
 ---
 
-### 1. Setting Up the Backend
+### Step 1: Start the Backend (FastAPI)
 
-```bash
-# Navigate to backend directory
-cd backend
+Open a terminal:
 
-# Create a virtual environment
-python -m venv .venv
-
-# Activate virtual environment
-# Windows (PowerShell):
-.\.venv\Scripts\Activate.ps1
-# macOS/Linux:
-source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
+```powershell
+cd d:\poovi\backend
+.\.venv\Scripts\activate
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-#### Environment Configuration (`.env`)
-
-Create a `.env` file inside the `backend/` folder:
-
-```env
-APP_NAME=Poovi
-APP_VERSION=1.0.0
-DATABASE_URL=sqlite:///./poovi.db
-
-SECRET_KEY=your-super-secret-key
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-
-PREFERRED_AI_PROVIDER=gemini
-GEMINI_API_KEY=your-gemini-api-key
-GEMINI_MODEL=gemini-1.5-flash
-```
-
-#### Run Database Migrations & Start Server
-
-```bash
-# Run Alembic migrations (if applicable)
-alembic upgrade head
-
-# Start FastAPI server with live reload
-python -m uvicorn app.main:app --reload
-```
-
-The backend server will run at `http://localhost:8000`. Interactive API docs (Swagger UI) are accessible at `http://localhost:8000/docs`.
+- API Base: `http://localhost:8000`
+- Interactive Swagger Docs: `http://localhost:8000/docs`
+- Health Check: `http://localhost:8000/api/v1/health`
 
 ---
 
-### 2. Setting Up the Frontend
+### Step 2: Start the Frontend (React 19 + Vite)
 
-```bash
-# Navigate to frontend directory
-cd frontend/web
+Open a second terminal:
 
-# Install npm dependencies
+```powershell
+cd d:\poovi\frontend\web
 npm install
-
-# Start Vite development server
 npm run dev
 ```
 
-The web app will run locally at `http://localhost:5173`.
+- Web App: `http://localhost:5173`
+- The Vite dev server automatically proxies `/api` calls to `http://127.0.0.1:8000`.
 
 ---
 
-## 🔌 Key API Endpoints
+## 💻 Frontend Views
+
+Once running, navigate to `http://localhost:5173`:
+
+1. **Landing Page**: Overview with one-click access to dashboard or login.
+2. **Authentication (`/login`)**: Switch between Sign In and Create Account (JWT bearer tokens stored securely).
+3. **Dashboard (`/dashboard`)**:
+   - **💬 AI Assistant**: Context-grounded conversation with real-time SSE token streaming, tool execution badges, and expandable verified source citations (showing document name, chunk index, similarity score, and excerpt).
+   - **📚 Knowledge Base**: Drag-and-drop file upload (`.pdf`, `.txt`, `.md`), vector indexing status badges, storage metrics, and an interactive Semantic Search tester.
+   - **🎯 Goals & Planner**: Create goals, trigger the **AI Planner** to generate structured milestones and tasks, and click on tasks to toggle their completion status.
+   - **🧠 Memory Engine**: View, add, categorize, and delete persistent facts and user preferences with 1–5 star importance levels.
+   - **⚡ Cognitive Brain**: Visualizes the AI's internal model of the user (role, technical level, current focus, learning style, communication preference, and core ambitions).
+
+---
+
+## 🔌 Core API Endpoints
 
 | Category | Method | Endpoint | Description |
 | :--- | :--- | :--- | :--- |
-| **System** | `GET` | `/` | Root API welcome response |
-| **Health** | `GET` | `/api/v1/health` | Health status endpoint |
-| **Auth** | `POST` | `/api/v1/auth/register` | Register a new user |
-| **Auth** | `POST` | `/api/v1/auth/login` | Authenticate user & get JWT token |
-| **Brain** | `GET` | `/api/v1/brain` | Retrieve or build user's cognitive brain snapshot |
+| **Auth** | `POST` | `/api/v1/auth/register` | Register new user account |
+| **Auth** | `POST` | `/api/v1/auth/login` | Log in and receive JWT bearer token |
+| **User** | `GET` | `/api/v1/users/me` | Current authenticated user profile |
+| **Chat** | `POST` | `/api/v1/chat` | Send message, get grounded response with citations & actions |
+| **Chat** | `POST` | `/api/v1/chat/stream` | Real-time SSE streaming (`metadata`, `chunk`, `done`, `error`) |
+| **Conversations** | `GET / POST` | `/api/v1/conversations` | List user conversations or create new one |
+| **Conversations** | `GET / PATCH / DELETE` | `/api/v1/conversations/{id}` | Read message history, rename, or delete |
+| **Knowledge** | `POST` | `/api/v1/knowledge/upload` | Upload PDF/document, chunk, and generate 768-d vector embeddings |
+| **Knowledge** | `GET / DELETE` | `/api/v1/knowledge/documents` | List uploaded documents with stats, or delete document + chunks |
+| **Knowledge** | `POST` | `/api/v1/knowledge/search` | Direct semantic search against vector embeddings |
 | **Goals** | `GET / POST` | `/api/v1/goals` | List or create user goals |
-| **Memory** | `GET / POST` | `/memory` | Manage stored memories & context tags |
-| **Chat** | `POST` | `/chat` | Send message to AI companion |
+| **Goals** | `GET / PATCH / DELETE` | `/api/v1/goals/{id}` | Get goal details, update progress/status, or delete |
+| **Planner** | `GET` | `/api/v1/planner` | List user action plans with milestones and tasks |
+| **Planner** | `POST` | `/api/v1/planner/{goal_id}` | AI generates structured multi-phase execution plan |
+| **Planner** | `PATCH` | `/api/v1/planner/tasks/{task_id}` | Update task completion status or title |
+| **Memory** | `GET / POST` | `/api/v1/memories` | List or create persistent user memories |
+| **Memory** | `PUT / DELETE` | `/api/v1/memories/{id}` | Update or delete persistent memory |
+| **Brain** | `GET` | `/api/v1/brain` | Retrieve or construct user cognitive snapshot |
 
 ---
 
-## 📚 Key Documentation Links
+## 🛡️ Security & Grounding
 
-Detailed design specifications and architectural blueprints can be found under [`docs/`](docs/):
-
-- 🧠 **Brain Architecture**: [`docs/Architecture/Poovi-Brain-v1.md`](docs/Architecture/Poovi-Brain-v1.md)
-- 📋 **Product Requirements (PRD)**: [`docs/PRD/poovi-v1.md`](docs/PRD/poovi-v1.md)
-- 🗄️ **Database Schema (ERD)**: [`docs/Database/ERD-v1.md`](docs/Database/ERD-v1.md)
-- 🔌 **API Documentation**: [`docs/API/API-v1.md`](docs/API/API-v1.md)
-- 💻 **Engineering Standards**: [`docs/Engineering/coding-standards.md`](docs/Engineering/coding-standards.md)
-- 📔 **Founder Journal**: [`docs/founder-journal.md`](docs/founder-journal.md)
+- **Strict User Isolation**: All SQL queries and pgvector similarity searches filter strictly by `user_id`. No cross-user data leakage.
+- **Untrusted Document Boundary**: Retrieved document chunks are enclosed within protected boundaries (`## RETRIEVED KNOWLEDGE (UNTRUSTED USER DOCUMENTS)`) to prevent prompt injection and guarantee anti-hallucinatory grounding.
+- **Failover AI Architecture**: The `GeminiProvider` automatically fails over from `gemini-flash-latest` to `gemini-flash-lite-latest` in the event of upstream rate limits or service interruptions.
+- **CORS Configured**: FastAPI is equipped with CORS middleware to enable smooth communication across web and mobile clients.
 
 ---
 
