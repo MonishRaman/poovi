@@ -23,6 +23,7 @@ class KnowledgeService:
         user,
         message: str,
         limit: int = 5,
+        threshold: float | None = None,
     ):
         if not user or not db:
             return []
@@ -32,6 +33,7 @@ class KnowledgeService:
             user=user,
             query=message,
             limit=limit,
+            threshold=threshold,
         )
 
     async def upload_document(
@@ -40,6 +42,20 @@ class KnowledgeService:
         user,
         file_info: dict,
     ):
+        # Duplicate detection: If identical file is already READY, reuse it
+        existing = (
+            db.query(Document)
+            .filter(
+                Document.user_id == user.id,
+                Document.filename == file_info.get("filename", ""),
+                Document.size == file_info.get("size", 0),
+                Document.status == DocumentStatus.READY,
+            )
+            .first()
+        )
+        if existing:
+            logger.info(f"Duplicate document detected: {existing.filename} for user {user.id}. Reusing.")
+            return existing
 
         doc = Document(
             user_id=user.id,
@@ -65,22 +81,36 @@ class KnowledgeService:
 
         return document
 
+    @classmethod
+    async def process_document_background(cls, document_id, filepath):
+        from app.database.session import SessionLocal
+
+        db = SessionLocal()
+        try:
+            document = db.query(Document).filter(Document.id == document_id).first()
+            if not document:
+                logger.error(f"Background task: Document {document_id} not found.")
+                return
+
+            service = cls()
+            await service.process_document(db=db, document=document, filepath=filepath)
+        except Exception as e:
+            logger.exception(f"Background document processing failed for {document_id}: {e}")
+        finally:
+            db.close()
+
     async def process_document(
         self,
         db,
         document,
         filepath,
     ):
-
         logger.info(
-            f"Started processing document: {document.filename}"
+            f"Started processing document: {document.filename} (ID: {document.id})"
         )
 
         try:
-
-            # ----------------------------------------
             # Step 1 : Extract + Chunk + Embed
-            # ----------------------------------------
             engine_result = await self.engine.process_document(
                 filepath
             )
@@ -88,16 +118,12 @@ class KnowledgeService:
             chunks = engine_result["chunks"]
 
             logger.info(
-                f"Generated {len(chunks)} chunks."
+                f"Generated {len(chunks)} chunks for {document.filename}."
             )
 
-            # ----------------------------------------
             # Step 2 : Create Chunk Objects
-            # ----------------------------------------
             db_chunks = []
-
             for chunk in chunks:
-
                 db_chunks.append(
                     DocumentChunk(
                         document_id=document.id,
@@ -107,33 +133,21 @@ class KnowledgeService:
                     )
                 )
 
-            # ----------------------------------------
             # Step 3 : Bulk Insert
-            # ----------------------------------------
             DocumentChunkRepository.bulk_create(
                 db,
                 db_chunks,
             )
 
-            logger.info(
-                "Chunks saved successfully."
-            )
-
-            # ----------------------------------------
-            # Step 4 : Update Document Status
-            # ----------------------------------------
+            # Step 4 : Update Document Status to READY
             document.status = DocumentStatus.READY
-
             db.commit()
             db.refresh(document)
 
             logger.info(
-                f"Document {document.id} processed successfully."
+                f"Document {document.id} processed and indexed successfully."
             )
 
-            # ----------------------------------------
-            # Step 5 : Return Metadata
-            # ----------------------------------------
             return {
                 "document_id": str(document.id),
                 "filename": document.filename,
@@ -149,15 +163,10 @@ class KnowledgeService:
             }
 
         except Exception as e:
-
             logger.exception(
                 f"Knowledge processing failed: {e}"
             )
-
             db.rollback()
-
             document.status = DocumentStatus.FAILED
-
             db.commit()
-
             raise

@@ -27,6 +27,11 @@ class GoalPlan(Base, BaseModel):
 
     estimated_duration_months = Column(Integer)
 
+    goal = relationship(
+        "Goal",
+        back_populates="plans",
+    )
+
     milestones = relationship(
         "Milestone",
         back_populates="plan",

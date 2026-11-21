@@ -32,13 +32,29 @@ class AIOrchestrator:
             except Exception as e:
                 if attempt == settings.AI_RETRY_COUNT - 1:
                     raise AIProviderError(str(e))
-                await asyncio.sleep(1)
+                delay = 2 ** attempt
+                await asyncio.sleep(delay)
 
         return AIResponse(
             content=response,
             provider=provider_name,
             model=provider.model_name,
         )
+
+    async def generate_stream(
+        self,
+        request: AIRequest,
+    ):
+        provider_name, provider = self._get_provider(request.provider)
+        if hasattr(provider, "generate_stream"):
+            async for chunk in provider.generate_stream(
+                system_prompt=request.system_prompt,
+                user_prompt=request.user_prompt,
+            ):
+                yield chunk
+        else:
+            response = await self.generate(request)
+            yield response.content
 
     async def generate_embedding(
         self,

@@ -57,10 +57,25 @@ User:
             user_prompt=prompt,
         )
 
-        response = response.replace("```json", "")
-        response = response.replace("```", "")
-        response = response.strip()
+        clean_text = response.strip()
+        if "```json" in clean_text:
+            clean_text = clean_text.split("```json", 1)[1].split("```", 1)[0].strip()
+        elif "```" in clean_text:
+            clean_text = clean_text.split("```", 1)[1].split("```", 1)[0].strip()
 
-        data = json.loads(response)
+        start = clean_text.find("{")
+        end = clean_text.rfind("}")
+        if start != -1 and end != -1:
+            clean_text = clean_text[start : end + 1]
 
-        return CognitiveAnalysis(**data)
+        data = {}
+        try:
+            data = json.loads(clean_text)
+        except Exception:
+            try:
+                import ast
+                data = ast.literal_eval(clean_text)
+            except Exception:
+                data = {}
+
+        return CognitiveAnalysis(**data) if isinstance(data, dict) else CognitiveAnalysis()

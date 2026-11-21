@@ -62,3 +62,9 @@ class Goal(Base, BaseModel):
         "User",
         back_populates="goals",
     )
+
+    plans = relationship(
+        "GoalPlan",
+        back_populates="goal",
+        cascade="all, delete-orphan",
+    )

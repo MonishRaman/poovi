@@ -1,6 +1,8 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.security.rate_limiter import RateLimitMiddleware
 from app.api.database import router as database_router
 from app.api.auth import router as auth_router
 from app.api.users import router as users_router
@@ -17,6 +19,22 @@ app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
 )
+
+# Security Middleware: Rate Limiting
+app.add_middleware(
+    RateLimitMiddleware,
+    enabled=settings.RATE_LIMIT_ENABLED,
+)
+
+# Enable CORS for frontend applications
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS if settings.CORS_ORIGINS else ["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(database_router)
 app.include_router(auth_router)
 app.include_router(users_router)
@@ -49,6 +67,7 @@ def root():
     }
 
 
+@app.get("/health")
 @app.get("/api/v1/health")
 def health():
     return {

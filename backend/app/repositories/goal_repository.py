@@ -72,6 +72,17 @@ class GoalRepository:
         db,
         goal,
     ):
+        from app.models.goal_plan import GoalPlan
+        from app.models.milestone import Milestone
+        from app.models.task import Task
+
+        plans = db.query(GoalPlan).filter(GoalPlan.goal_id == goal.id).all()
+        for plan in plans:
+            milestones = db.query(Milestone).filter(Milestone.plan_id == plan.id).all()
+            for milestone in milestones:
+                db.query(Task).filter(Task.milestone_id == milestone.id).delete()
+            db.query(Milestone).filter(Milestone.plan_id == plan.id).delete()
+            db.delete(plan)
 
         db.delete(goal)
         db.commit()

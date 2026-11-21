@@ -1,1 +1,1 @@
-from app.context.service import ContextService
+from app.context.service import ContextService, ContextBundle

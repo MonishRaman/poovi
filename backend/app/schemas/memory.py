@@ -5,12 +5,12 @@ from pydantic import BaseModel, ConfigDict
 
 
 class MemoryBase(BaseModel):
-    title: str
+    title: str | None = None
     content: str
-    category: str
+    category: str = "general"
     importance_score: int = 3
     importance_level: str = "medium"
-    memory_type: str
+    memory_type: str = "fact"
     source: str = "user"
     tags: list[str] = []
     is_pinned: bool = False

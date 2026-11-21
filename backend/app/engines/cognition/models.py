@@ -28,7 +28,7 @@ class IntentAnalysis(BaseModel):
 
 
 class CognitiveAnalysis(BaseModel):
-    memory: MemoryAnalysis
-    goal: GoalAnalysis
-    emotion: EmotionAnalysis
-    intent: IntentAnalysis
+    memory: MemoryAnalysis = MemoryAnalysis()
+    goal: GoalAnalysis = GoalAnalysis()
+    emotion: EmotionAnalysis = EmotionAnalysis()
+    intent: IntentAnalysis = IntentAnalysis()

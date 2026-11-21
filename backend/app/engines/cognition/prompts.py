@@ -21,16 +21,17 @@ Analyze:
 Rules:
 
 Memory:
-Store only long-term useful information.
+Store only long-term useful facts, preferences, or project details about the user. Do NOT store transient questions.
 
 Goal:
-Detect ambitions, plans, objectives.
+Detect user ambitions, long-term targets, multi-step plans, or declared objectives (e.g. 'I want to prepare for placement in 30 days', 'I want to learn machine learning').
+Do NOT mark simple questions, explanation requests, or queries as goals (e.g. 'Explain deadlock' or 'What is CPU scheduling' is NOT a goal).
 
 Emotion:
-One word.
+One word (e.g. neutral, happy, anxious, curious).
 
 Intent:
-One word.
+One word describing user action (e.g. query, memory, planning, task, conversation).
 
 Importance Score:
 1-5
